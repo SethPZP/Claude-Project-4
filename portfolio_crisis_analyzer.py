@@ -54,7 +54,9 @@ class CrisisEvent:
     name: str
     start: str
     end: str
-    category: str   # e.g. "Financial", "Health", "Geopolitical", "Tech"
+    category: str
+    severity: int          # 1–5
+    duration_months: float
     description: str
 
 
@@ -70,14 +72,70 @@ class Portfolio:
 # ── Built-in crisis catalogue ──────────────────────────────────────────────────
 
 CRISIS_EVENTS: list[CrisisEvent] = [
-    CrisisEvent("Black Monday 1987",       "1987-10-01", "1987-12-31", "Financial",    "Stock market crash"),
-    CrisisEvent("Dot-Com Bubble",          "2000-03-01", "2002-10-31", "Tech",          "Tech sector collapse"),
-    CrisisEvent("9/11 Attacks",            "2001-09-01", "2001-12-31", "Geopolitical",  "Terrorist attacks on the US"),
-    CrisisEvent("Global Financial Crisis", "2007-10-01", "2009-03-31", "Financial",    "Subprime mortgage meltdown"),
-    CrisisEvent("European Debt Crisis",    "2010-04-01", "2012-12-31", "Financial",    "EU sovereign debt crisis"),
-    CrisisEvent("China Slowdown",          "2015-06-01", "2016-03-31", "Economic",     "Chinese market crash"),
-    CrisisEvent("COVID-19 Pandemic",       "2020-02-01", "2020-04-30", "Health",       "Global pandemic shock"),
-    CrisisEvent("2022 Rate Hike Cycle",    "2022-01-01", "2022-12-31", "Financial",    "Fed tightening / inflation surge"),
+    # ── Pre-20th century ──────────────────────────────────────────────────────
+    CrisisEvent("Panic of 1857",                    "1857-08-24", "1858-12-31", "Financial Crisis",      4,   16,    "Collapse triggered by failure of Ohio Life Insurance and Trust Co."),
+    CrisisEvent("Civil War Economic Crisis",        "1861-04-12", "1865-04-09", "War Economy",           4,   48,    "Economic disruption from American Civil War with inflation and bond crisis"),
+    CrisisEvent("Panic of 1873",                    "1873-09-18", "1879-03-31", "Depression",            5,   65,    "Jay Cooke & Co. failure led to bank closures and railroad bankruptcies"),
+    CrisisEvent("Panic of 1884",                    "1884-05-06", "1884-08-07", "Financial Crisis",      3,    3,    "Multiple bank failures after Marine National Bank collapse"),
+    CrisisEvent("Panic of 1893",                    "1893-05-05", "1896-06-30", "Depression",            4,   38,    "Railroad bankruptcies and bank runs during silver crisis"),
+    CrisisEvent("Panic of 1907",                    "1907-10-14", "1908-06-01", "Financial Crisis",      4,    9,    "The Knickerbocker Crisis with J.P. Morgan intervention"),
+    # ── Early 20th century ────────────────────────────────────────────────────
+    CrisisEvent("Post-WWI Recession",               "1918-08-01", "1919-03-31", "Recession",             3,    7,    "Post-war economic contraction with rapid inflation"),
+    CrisisEvent("Depression of 1920-21",            "1920-01-01", "1921-07-31", "Depression",            3,   18,    "Severe post-war deflation and unemployment"),
+    CrisisEvent("British Return to Gold Standard",  "1925-04-28", "1931-09-20", "Currency Crisis",       3,   77,    "UK's deflationary return to gold standard pre-Depression"),
+    CrisisEvent("Wall Street Crash of 1929",        "1929-10-24", "1929-11-13", "Stock Market Crash",    5,    1,    "Black Thursday through Black Tuesday market crash"),
+    CrisisEvent("Great Depression",                 "1929-10-24", "1939-12-31", "Depression",            5,  120,    "Stock market crash leading to prolonged economic collapse"),
+    CrisisEvent("U.S. Banking Crisis of 1930-33",   "1930-11-01", "1933-03-06", "Banking Crisis",        5,   29,    "Wave of bank failures culminating in banking holiday"),
+    CrisisEvent("Britain Abandons Gold Standard",   "1931-09-21", "1931-12-31", "Currency Crisis",       4,    3,    "UK suspension of gold standard during Depression"),
+    CrisisEvent("Roosevelt Recession",              "1937-05-01", "1938-06-30", "Recession",             3,   13,    "Economic contraction during late Depression"),
+    # ── Mid 20th century ──────────────────────────────────────────────────────
+    CrisisEvent("Bretton Woods Agreement",          "1944-07-22", "1971-08-15", "Monetary System",       3,  325,    "Fixed exchange rate system created post-WWII"),
+    CrisisEvent("Post-WWII Recession",              "1945-02-01", "1945-10-31", "Recession",             2,    8,    "Economic adjustment after wartime economy"),
+    CrisisEvent("1957-58 Recession",                "1957-08-01", "1958-04-30", "Recession",             3,    8,    "Sharp economic contraction with 7.5% unemployment"),
+    CrisisEvent("Cuban Missile Crisis",             "1962-10-16", "1962-10-28", "Geopolitical",          2,    0.4,  "Market reaction to nuclear standoff between US and USSR"),
+    CrisisEvent("Nixon Shock",                      "1971-08-15", "1971-12-31", "Currency Crisis",       3,    4,    "End of dollar's convertibility to gold"),
+    CrisisEvent("1973 Oil Crisis",                  "1973-10-17", "1974-03-31", "Oil Shock",             4,    5,    "OPEC embargo quadrupled oil prices"),
+    CrisisEvent("Stagflation Period",               "1974-01-01", "1980-12-31", "Inflation Crisis",      4,   84,    "Persistent high inflation and low growth period"),
+    # ── 1980s ─────────────────────────────────────────────────────────────────
+    CrisisEvent("Volcker Recession",                "1981-07-01", "1982-11-30", "Recession",             4,   16,    "Recession caused by Fed interest rate hikes to combat inflation"),
+    CrisisEvent("Latin American Debt Crisis",       "1982-08-01", "1989-12-31", "Sovereign Debt Crisis", 4,   88,    "Developing nations unable to repay dollar-denominated debt"),
+    CrisisEvent("Savings & Loan Crisis",            "1986-01-01", "1995-12-31", "Banking Crisis",        3,  120,    "Widespread failures in S&L industry"),
+    CrisisEvent("Black Monday",                     "1987-10-19", "1987-10-19", "Stock Market Crash",    4,    0.03, "Largest one-day percentage drop in DJIA history"),
+    CrisisEvent("Japanese Asset Bubble Collapse",   "1989-12-29", "2003-04-28", "Asset Bubble",          4,  160,    "Collapse of Japanese stock market and real estate prices"),
+    # ── 1990s ─────────────────────────────────────────────────────────────────
+    CrisisEvent("Sterling Crisis / Black Wednesday","1992-09-16", "1992-09-16", "Currency Crisis",       3,    0.03, "UK pound forced out of European Exchange Rate Mechanism"),
+    CrisisEvent("Mexican Peso Crisis",              "1994-12-20", "1995-12-31", "Currency Crisis",       4,   12,    "Sudden devaluation of Mexican peso"),
+    CrisisEvent("Asian Financial Crisis",           "1997-07-01", "1998-12-31", "Currency Crisis",       4,   18,    "Currency collapses across Thailand, Indonesia, South Korea"),
+    CrisisEvent("Russian Financial Crisis",         "1998-08-01", "1999-02-28", "Sovereign Default",     4,    6,    "Russian debt default led to LTCM hedge fund collapse"),
+    CrisisEvent("Brazilian Real Crisis",            "1999-01-13", "1999-02-28", "Currency Crisis",       3,    1.5,  "Brazilian currency devaluation"),
+    CrisisEvent("Y2K Scare",                        "1999-12-01", "2000-01-15", "Market Stress",         1,    1.5,  "Concerns about year 2000 computer issues"),
+    # ── 2000s ─────────────────────────────────────────────────────────────────
+    CrisisEvent("Dot-com Bubble Burst",             "2000-03-10", "2002-10-09", "Asset Bubble",          4,   31,    "NASDAQ collapse from tech stock speculation"),
+    CrisisEvent("September 11 Attacks",             "2001-09-11", "2001-09-21", "Geopolitical",          4,    0.3,  "Market reaction to terrorist attacks on US"),
+    CrisisEvent("Argentina Default",                "2001-12-23", "2002-01-31", "Sovereign Default",     4,    1.3,  "Argentina's default on $132 billion in debt"),
+    CrisisEvent("US Housing Bubble",                "2002-01-01", "2006-12-31", "Asset Bubble",          4,   60,    "Rapid home price appreciation before 2008 crash"),
+    CrisisEvent("Second Iraq War",                  "2003-03-20", "2003-05-01", "Geopolitical",          2,    1.5,  "Market reaction to invasion of Iraq"),
+    CrisisEvent("Global Financial Crisis",          "2007-12-01", "2009-06-30", "Financial Crisis",      5,   18,    "Housing bubble collapse led to banking crisis"),
+    CrisisEvent("Lehman Brothers Bankruptcy",       "2008-09-15", "2008-10-15", "Financial Crisis",      5,    1,    "Key event in Global Financial Crisis"),
+    # ── 2010s ─────────────────────────────────────────────────────────────────
+    CrisisEvent("Flash Crash",                      "2010-05-06", "2010-05-06", "Market Disruption",     3,    0.003,"Dow briefly dropped 9% in minutes before recovery"),
+    CrisisEvent("European Debt Crisis",             "2010-01-01", "2012-12-31", "Sovereign Debt Crisis", 4,   36,    "Sovereign debt crisis in eurozone periphery"),
+    CrisisEvent("Greek Debt Crisis",                "2010-04-23", "2018-08-20", "Sovereign Debt Crisis", 4,  100,    "Series of Greek bailouts and restructurings"),
+    CrisisEvent("US Debt Ceiling Crisis 2011",      "2011-07-01", "2011-08-31", "Political Crisis",      3,    2,    "Political standoff over US government debt limit"),
+    CrisisEvent("Taper Tantrum",                    "2013-05-22", "2013-12-31", "Monetary Policy",       2,    7,    "Market reaction to Fed announcement about reducing QE"),
+    CrisisEvent("Oil Price Collapse",               "2014-06-01", "2016-02-11", "Commodity Crash",       3,   20,    "Oil prices collapsed from $110 to below $30"),
+    CrisisEvent("Chinese Stock Market Crash",       "2015-06-12", "2015-08-24", "Stock Market Crash",    3,    2.5,  "Shanghai Composite Index lost 40% in 2.5 months"),
+    CrisisEvent("Yuan Devaluation",                 "2015-08-11", "2015-12-31", "Currency Crisis",       3,    4.5,  "Surprise devaluation of Chinese yuan"),
+    CrisisEvent("Brexit Referendum",                "2016-06-23", "2016-12-31", "Political Crisis",      3,    6,    "Market reaction to UK vote to leave EU"),
+    # ── 2020s ─────────────────────────────────────────────────────────────────
+    CrisisEvent("COVID-19 Pandemic",                "2020-02-01", "2020-04-30", "Pandemic",              5,    2,    "Global economic shutdown due to COVID-19 pandemic"),
+    CrisisEvent("Inflation Surge",                  "2021-03-01", "2022-06-30", "Inflation Crisis",      4,   15,    "Post-pandemic inflation reaching 40-year highs"),
+    CrisisEvent("China Real Estate Crisis",         "2021-09-01", "2023-12-31", "Real Estate Crisis",    4,   28,    "Evergrande and broader Chinese property sector debt crisis"),
+    CrisisEvent("Cryptocurrency Crash",             "2022-05-01", "2022-11-30", "Market Crash",          3,    7,    "Collapse of cryptocurrency market and FTX exchange"),
+    CrisisEvent("Ukraine War",                      "2022-02-24", "2023-12-31", "Geopolitical",          3,   22,    "Market impact of Russia-Ukraine conflict"),
+    CrisisEvent("2023 Banking Crisis",              "2023-03-10", "2023-05-31", "Banking Crisis",        3,    3,    "Failures of SVB, Signature Bank and Credit Suisse"),
+    CrisisEvent("2023 US Debt Ceiling Crisis",      "2023-05-01", "2023-06-05", "Political Crisis",      2,    1.2,  "Political standoff over US government debt limit"),
+    CrisisEvent("2024 Middle East Conflict",        "2023-10-07", "2024-03-11", "Geopolitical",          3,    5,    "Market impact of Israel-Hamas war and regional tensions"),
 ]
 
 DEFAULT_ASSETS: dict[str, list[str]] = {
@@ -123,11 +181,13 @@ class CrisisPortfolioAnalyzer:
         """Populate events_df from the built-in crisis catalogue."""
         records = [
             {
-                "Event":       e.name,
-                "Start":       pd.to_datetime(e.start),
-                "End":         pd.to_datetime(e.end),
-                "Category":    e.category,
-                "Description": e.description,
+                "Event":            e.name,
+                "Start":            pd.to_datetime(e.start),
+                "End":              pd.to_datetime(e.end),
+                "Category":         e.category,
+                "Severity":         e.severity,
+                "Duration_Months":  e.duration_months,
+                "Description":      e.description,
             }
             for e in CRISIS_EVENTS
         ]
